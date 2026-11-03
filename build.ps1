@@ -9,20 +9,32 @@ param (
 
 $ErrorActionPreference = "Stop"
 
-# Resolve active profile from Environment.props
-$profile = "DEV"
+# Resolve active mod manager and profile from Environment.props
+$modManager = "Gale"
+$profile = "VanillaPlus-DEV"
 $envPropsPath = Join-Path $PSScriptRoot "Environment.props"
 if (Test-Path $envPropsPath) {
     try {
         [xml]$xml = Get-Content $envPropsPath
-        if ($xml.Project.PropertyGroup.R2ModmanProfile) {
+        if ($xml.Project.PropertyGroup.ModManager) {
+            $modManager = $xml.Project.PropertyGroup.ModManager.Trim()
+        }
+        if ($xml.Project.PropertyGroup.Profile) {
+            $profile = $xml.Project.PropertyGroup.Profile.Trim()
+        } elseif ($xml.Project.PropertyGroup.R2ModmanProfile) {
             $profile = $xml.Project.PropertyGroup.R2ModmanProfile.Trim()
         }
     } catch { }
 }
 
-$deployPluginDir = "$env:APPDATA\r2modmanPlus-local\Valheim\profiles\$profile\BepInEx\plugins\XpandedPortal"
-$configPath = "$env:APPDATA\r2modmanPlus-local\Valheim\profiles\$profile\BepInEx\config\com.user.xpandedportal.cfg"
+$profilesRoot = if ($modManager -eq "Gale") {
+    "$env:APPDATA\com.kesomannen.gale\valheim\profiles"
+} else {
+    "$env:APPDATA\r2modmanPlus-local\Valheim\profiles"
+}
+
+$deployPluginDir = "$profilesRoot\$profile\BepInEx\plugins\XpandedPortal"
+$configPath = "$profilesRoot\$profile\BepInEx\config\com.digitalvikings.xpandedportal.cfg"
 
 if ($Clean) {
     Write-Host "Cleaning XpandedPortal artifacts and deployed files..." -ForegroundColor Cyan

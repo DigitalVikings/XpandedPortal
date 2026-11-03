@@ -2,11 +2,22 @@
 
 All notable changes to **XpandedPortal** will be documented in this file.
 
+## [1.1.2] - 2026-11-03
+
+### Changed
+- **Energy System Tuning**: Synchronized energy system default enablement and balanced wood and stone base teleport costs.
+
+### Fixed
+- **Teleport Sickness Duration**: Consecutive portal jumps or overdraft transit now properly refresh and extend the active sickness duration.
+
 ## [1.1.1] - 2026-10-29
 
 ### Changed
 - **Canonical GUID & Namespace Migration**: Formally updated plugin GUID to `com.digitalvikings.xpandedportal` and namespaces to `DigitalVikings.XpandedPortal`.
 - **Automatic Configuration Migration**: Seamlessly preserves and migrates player settings from previous configuration files on first launch.
+
+### Fixed
+- **Teleport Sickness Duration Refresh**: Consecutive portal jumps or overdraft transit now properly refresh and extend the active sickness duration rather than retaining the original timer.
 
 ## [1.1.0] - 2026-10-25
 

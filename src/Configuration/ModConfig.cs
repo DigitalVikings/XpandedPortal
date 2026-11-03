@@ -311,7 +311,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
                 config,
                 "7 - Energy System", "Energy System",
                 "EnableEnergySystem",
-                false,
+                true,
                 "If true, portals require and consume energy to teleport players, recharging over time.",
                 order: 100
             );
@@ -370,7 +370,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
                 config,
                 "7 - Energy System", "Energy System",
                 "BaseTeleportCost",
-                15.0f,
+                50.0f,
                 "Base fixed energy cost deducted per wood portal teleport.",
                 order: 70,
                 acceptableValues: new AcceptableValueRange<float>(0f, 500f)
@@ -380,7 +380,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
                 config,
                 "7 - Energy System", "Energy System",
                 "StoneBaseTeleportCost",
-                15.0f,
+                50.0f,
                 "Base fixed energy cost deducted per teleport on Stone Portals.",
                 order: 65,
                 acceptableValues: new AcceptableValueRange<float>(0f, 500f)

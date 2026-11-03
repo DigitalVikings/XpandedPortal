@@ -12,7 +12,7 @@ namespace DigitalVikings.XpandedPortal
     {
         public const string ModGuid = "com.digitalvikings.xpandedportal";
         public const string ModName = "XpandedPortal";
-        public const string ModVersion = "1.1.1";
+        public const string ModVersion = "1.1.2";
 
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;

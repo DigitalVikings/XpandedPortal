@@ -189,11 +189,23 @@ namespace DigitalVikings.XpandedPortal.StatusEffects
             if (player == null || duration <= 0.001f)
                 return;
 
+            var seman = player.GetSEMan();
+            if (seman == null) return;
+
+            var active = seman.GetStatusEffect(SE_TeleportSickness.EffectHash) as SE_TeleportSickness;
+            if (active != null)
+            {
+                active.ApplyConfigModifiers();
+                active.m_ttl = Mathf.Max(active.GetRemaningTime(), duration);
+                active.ResetTime();
+                return;
+            }
+
             var template = GetOrCreateTemplate();
             template.ApplyConfigModifiers();
             template.m_ttl = duration;
 
-            player.GetSEMan()?.AddStatusEffect(template, resetTime: true);
+            seman.AddStatusEffect(template, resetTime: true);
         }
 
         /// <summary>
