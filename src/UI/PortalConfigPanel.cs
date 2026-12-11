@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Jotunn.Managers;
-using DigitalVikings.XpandedPortal.Configuration;
-using DigitalVikings.XpandedPortal.Data;
-using DigitalVikings.XpandedPortal.Energy;
-using DigitalVikings.XpandedPortal.Patches;
-using DigitalVikings.XpandedPortal.StatusEffects;
+using XpandedPortal.Configuration;
+using XpandedPortal.Data;
+using XpandedPortal.Energy;
+using XpandedPortal.Patches;
+using XpandedPortal.StatusEffects;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace DigitalVikings.XpandedPortal.UI
+namespace XpandedPortal.UI
 {
     /// <summary>
     /// Interactive in-game configuration panel for portals supporting destination selection and passwords.

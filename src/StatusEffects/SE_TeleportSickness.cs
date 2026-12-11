@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using DigitalVikings.XpandedPortal.Configuration;
+using XpandedPortal.Configuration;
 using UnityEngine;
 
-namespace DigitalVikings.XpandedPortal.StatusEffects
+namespace XpandedPortal.StatusEffects
 {
     /// <summary>
     /// Custom status effect applying post-teleport sickness debuffs.

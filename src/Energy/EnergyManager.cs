@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using DigitalVikings.XpandedPortal.Configuration;
-using DigitalVikings.XpandedPortal.Data;
-using DigitalVikings.XpandedPortal.Patches;
+using XpandedPortal.Configuration;
+using XpandedPortal.Data;
+using XpandedPortal.Patches;
 using UnityEngine;
 
-namespace DigitalVikings.XpandedPortal.Energy
+namespace XpandedPortal.Energy
 {
     /// <summary>
     /// Manages portal energy accumulation, cost calculations, deductions, and deficit backlash.

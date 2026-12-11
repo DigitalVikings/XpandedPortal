@@ -1,8 +1,8 @@
 using HarmonyLib;
-using DigitalVikings.XpandedPortal.Configuration;
-using DigitalVikings.XpandedPortal.UI;
+using XpandedPortal.Configuration;
+using XpandedPortal.UI;
 
-namespace DigitalVikings.XpandedPortal.Patches
+namespace XpandedPortal.Patches
 {
     /// <summary>
     /// Harmony hooks for custom portal UI interception and routing management.

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using DigitalVikings.XpandedPortal.Configuration;
+using XpandedPortal.Configuration;
 using UnityEngine;
 
-namespace DigitalVikings.XpandedPortal.StatusEffects
+namespace XpandedPortal.StatusEffects
 {
     /// <summary>
     /// Coordinates calculation, durability penalty, and status effect application for Teleportation Sickness.
@@ -136,9 +136,14 @@ namespace DigitalVikings.XpandedPortal.StatusEffects
 
         /// <summary>
         /// Resolves a suitable HUD icon for Teleport Sickness.
+        /// Prioritizes custom portal sickness icon, then falls back to portal piece icon or frost effect icon.
         /// </summary>
         public static Sprite? GetSicknessIcon()
         {
+            var customIcon = PortalAssetLoader.LoadSprite("portal_sickness");
+            if (customIcon != null)
+                return customIcon;
+
             if (ZNetScene.instance != null)
             {
                 var portalPrefab = ZNetScene.instance.GetPrefab("portal_wood");

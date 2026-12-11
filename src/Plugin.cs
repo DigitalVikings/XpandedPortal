@@ -2,17 +2,17 @@
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
-using DigitalVikings.XpandedPortal.Configuration;
+using XpandedPortal.Configuration;
 
-namespace DigitalVikings.XpandedPortal
+namespace XpandedPortal
 {
     [BepInPlugin(ModGuid, ModName, ModVersion)]
-    [BepInDependency("com.jotunn.jotunn", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(Jotunn.Main.ModGuid)]
     public class XpandedPortalPlugin : BaseUnityPlugin
     {
         public const string ModGuid = "com.digitalvikings.xpandedportal";
         public const string ModName = "XpandedPortal";
-        public const string ModVersion = "1.1.2";
+        public const string ModVersion = "1.1.3";
 
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;
@@ -33,11 +33,8 @@ namespace DigitalVikings.XpandedPortal
 
             Log.LogInfo($"{ModName} v{ModVersion} loaded successfully.");
 
-            // Listen for server synchronization events if Jotunn is active
-            if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("com.jotunn.jotunn"))
-            {
-                HookJotunnSync();
-            }
+            // Listen for server synchronization events
+            HookJotunnSync();
         }
 
         private void MigrateLegacyConfig()
@@ -58,7 +55,6 @@ namespace DigitalVikings.XpandedPortal
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private void HookJotunnSync()
         {
             Jotunn.Managers.SynchronizationManager.OnConfigurationSynchronized += (sender, args) =>

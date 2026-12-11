@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace DigitalVikings.XpandedPortal.Data
+namespace XpandedPortal.Data
 {
     /// <summary>
     /// Data structure representing a portal in the world.

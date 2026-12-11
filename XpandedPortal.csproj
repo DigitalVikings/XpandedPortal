@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Import local environment path overrides -->
   <Import Project="Environment.props" Condition="Exists('Environment.props')" />
@@ -6,9 +6,9 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>XpandedPortal</AssemblyName>
-    <RootNamespace>DigitalVikings.XpandedPortal</RootNamespace>
+    <RootNamespace>XpandedPortal</RootNamespace>
     <Product>XpandedPortal</Product>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
     <Authors>DigitalVikings</Authors>
     <LangVersion>11</LangVersion>
     <Nullable>enable</Nullable>
@@ -72,6 +72,10 @@
       <HintPath>$(ValheimManagedPath)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(ValheimManagedPath)\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Jotunn">
       <HintPath Condition="Exists('$(ProfilePluginsDir)\ValheimModding-Jotunn\Jotunn.dll')">$(ProfilePluginsDir)\ValheimModding-Jotunn\Jotunn.dll</HintPath>
       <HintPath Condition="!Exists('$(ProfilePluginsDir)\ValheimModding-Jotunn\Jotunn.dll') and Exists('$(APPDATA)\com.kesomannen.gale\valheim\profiles\$(Profile)\BepInEx\plugins\ValheimModding-Jotunn\Jotunn.dll')">$(APPDATA)\com.kesomannen.gale\valheim\profiles\$(Profile)\BepInEx\plugins\ValheimModding-Jotunn\Jotunn.dll</HintPath>
@@ -79,6 +83,11 @@
       <HintPath Condition="!Exists('$(ProfilePluginsDir)\ValheimModding-Jotunn\Jotunn.dll') and !Exists('$(APPDATA)\r2modmanPlus-local\Valheim\profiles\$(R2ModmanProfile)\BepInEx\plugins\ValheimModding-Jotunn\Jotunn.dll')">$(APPDATA)\r2modmanPlus-local\Valheim\profiles\DEV\BepInEx\plugins\ValheimModding-Jotunn\Jotunn.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+
+  <!-- Embedded Assets -->
+  <ItemGroup>
+    <EmbeddedResource Include="assets\**\*.png" />
   </ItemGroup>
 
   <!-- Automated Post-Build Deployment -->
@@ -89,6 +98,10 @@
       <DeployFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
     </ItemGroup>
     <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(DeployPath)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <AssetFiles Include="assets\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AssetFiles)" DestinationFolder="$(DeployPath)\assets\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(AssetFiles)' != ''" />
     <Message Importance="High" Text="[XpandedPortal] Deployed mod files to $(DeployPath)" />
   </Target>
 

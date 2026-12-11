@@ -1,4 +1,4 @@
-namespace DigitalVikings.XpandedPortal.Configuration
+namespace XpandedPortal.Configuration
 {
     /// <summary>
     /// Progressive filtering tiers dictating what items players can carry through portals.

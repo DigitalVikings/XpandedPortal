@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using DigitalVikings.XpandedPortal.Configuration;
-using DigitalVikings.XpandedPortal.Data;
-using DigitalVikings.XpandedPortal.Energy;
-using DigitalVikings.XpandedPortal.StatusEffects;
+using XpandedPortal.Configuration;
+using XpandedPortal.Data;
+using XpandedPortal.Energy;
+using XpandedPortal.StatusEffects;
 using UnityEngine;
 
-namespace DigitalVikings.XpandedPortal.Patches
+namespace XpandedPortal.Patches
 {
     /// <summary>
     /// Harmony patches for portal interaction, teleport restrictions, weight limits, distance limits, and passwords.

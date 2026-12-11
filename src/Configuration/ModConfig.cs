@@ -1,9 +1,14 @@
+using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
+using HarmonyLib;
 
-namespace DigitalVikings.XpandedPortal.Configuration
+namespace XpandedPortal.Configuration
 {
     public static class ModConfig
     {
+        private static Dictionary<ConfigDefinition, string>? s_orphanedEntries;
+        private static bool s_migratedAny;
         // General
         public static ConfigEntry<bool> ModEnabled { get; private set; } = null!;
         public static ConfigEntry<float> PortalLoadTime { get; private set; } = null!;
@@ -88,12 +93,47 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
         public static void Init(ConfigFile config)
         {
+            s_orphanedEntries = GetOrphanedEntries(config);
+            s_migratedAny = false;
+
+            try
+            {
+                InitEntries(config);
+                if (s_migratedAny)
+                {
+                    config.Save();
+                }
+            }
+            finally
+            {
+                s_orphanedEntries = null;
+                s_migratedAny = false;
+            }
+        }
+
+        private static Dictionary<ConfigDefinition, string>? GetOrphanedEntries(ConfigFile config)
+        {
+            if (config == null) return null;
+
+            try
+            {
+                var getter = AccessTools.PropertyGetter(typeof(ConfigFile), "OrphanedEntries");
+                return getter?.Invoke(config, null) as Dictionary<ConfigDefinition, string>;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static void InitEntries(ConfigFile config)
+        {
             // ==========================================
-            // 1 - General
+            // 01 - General
             // ==========================================
             ModEnabled = Bind(
                 config,
-                "1 - General", "General",
+                "01 - General", "General",
                 "Enabled",
                 true,
                 "Master switch to enable or disable all features of PortalTweaks.",
@@ -102,7 +142,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             PortalLoadTime = Bind(
                 config,
-                "1 - General", "General",
+                "01 - General", "General",
                 "PortalLoadTime",
                 8.0f,
                 "Portal teleport load / transition screen duration in seconds. Vanilla default is 8.0 seconds.",
@@ -111,11 +151,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 2 - Portal UI
+            // 02 - Portal UI
             // ==========================================
             EnableTargetSelectionUI = Bind(
                 config,
-                "2 - Portal UI", "Portal UI",
+                "02 - Portal UI", "Portal UI",
                 "EnableTargetSelectionUI",
                 true,
                 "If true, interacting with a portal displays a destination selection dropdown to pick outbound portals.",
@@ -124,7 +164,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnablePasswordSystem = Bind(
                 config,
-                "2 - Portal UI", "Portal UI",
+                "02 - Portal UI", "Portal UI",
                 "EnablePasswordSystem",
                 false,
                 "If true, enables portal passwords. Portals only connect if passwords match.",
@@ -132,11 +172,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 3 - Portal Proximity
+            // 03 - Portal Proximity
             // ==========================================
             EnablePortalProximityLimit = Bind(
                 config,
-                "3 - Portal Proximity", "Portal Proximity",
+                "03 - Portal Proximity", "Portal Proximity",
                 "EnablePortalProximityLimit",
                 false,
                 "If true, enforces a minimum distance between any two portals to prevent portal stacking.",
@@ -145,7 +185,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             MinDistanceBetweenPortals = Bind(
                 config,
-                "3 - Portal Proximity", "Portal Proximity",
+                "03 - Portal Proximity", "Portal Proximity",
                 "MinDistanceBetweenPortals",
                 400.0f,
                 "Minimum distance (in meters) required between any two portals in the world.",
@@ -154,11 +194,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 4 - Item Restrictions
+            // 04 - Item Restrictions
             // ==========================================
             ItemRestrictionTierConfig = Bind(
                 config,
-                "4 - Item Restrictions", "Item Restrictions",
+                "04 - Item Restrictions", "Item Restrictions",
                 "RestrictionTier",
                 ItemRestrictionTier.Vanilla,
                 "Progressive item filtering tier for standard wood portals:\n" +
@@ -174,7 +214,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneRestrictionTier = Bind(
                 config,
-                "4 - Item Restrictions", "Item Restrictions",
+                "04 - Item Restrictions", "Item Restrictions",
                 "StoneRestrictionTier",
                 ItemRestrictionTier.Unrestricted,
                 "Progressive item filtering tier for Ashlands Stone Portals. Defaults to Unrestricted.",
@@ -183,7 +223,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             ShowHoverItemWarning = Bind(
                 config,
-                "4 - Item Restrictions", "Item Restrictions",
+                "04 - Item Restrictions", "Item Restrictions",
                 "ShowHoverItemWarning",
                 true,
                 "If true, displays a warning in the portal hover text when carrying items disallowed by the active tier.",
@@ -192,11 +232,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 5 - Weight Limit
+            // 05 - Weight Limit
             // ==========================================
             EnableMaxWeightLimit = Bind(
                 config,
-                "5 - Weight Limit", "Weight Limit",
+                "05 - Weight Limit", "Weight Limit",
                 "EnableMaxWeightLimit",
                 false,
                 "If true, portals only allow players through if their total inventory weight is below MaxPortalWeight.",
@@ -205,7 +245,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             MaxPortalWeight = Bind(
                 config,
-                "5 - Weight Limit", "Weight Limit",
+                "05 - Weight Limit", "Weight Limit",
                 "MaxPortalWeight",
                 300.0f,
                 "Maximum player inventory weight allowed to use wood portals.",
@@ -215,7 +255,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneMaxPortalWeight = Bind(
                 config,
-                "5 - Weight Limit", "Weight Limit",
+                "05 - Weight Limit", "Weight Limit",
                 "StoneMaxPortalWeight",
                 600.0f,
                 "Maximum player inventory weight allowed to use Stone Portals.",
@@ -225,7 +265,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             ShowHoverWeightWarning = Bind(
                 config,
-                "5 - Weight Limit", "Weight Limit",
+                "05 - Weight Limit", "Weight Limit",
                 "ShowHoverWeightWarning",
                 true,
                 "If true, displays a warning in the portal hover text when carrying too much weight.",
@@ -234,11 +274,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 6 - Distance Limit
+            // 06 - Distance Limit
             // ==========================================
             EnableDistanceLimit = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "EnableDistanceLimit",
                 false,
                 "If true, portals only connect and allow travel if the distance between them is within configured limits.",
@@ -247,7 +287,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             MaxPortalDistance = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "MaxPortalDistance",
                 2000.0f,
                 "Maximum distance (in meters) allowed between connected wood portals.",
@@ -257,7 +297,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneMaxPortalDistance = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "StoneMaxPortalDistance",
                 4000.0f,
                 "Maximum distance (in meters) allowed between connected Stone Portals.",
@@ -267,7 +307,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnableMinDistanceLimit = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "EnableMinDistanceLimit",
                 false,
                 "If true, portals also require a minimum distance between them to activate.",
@@ -276,7 +316,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             MinPortalDistance = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "MinPortalDistance",
                 100.0f,
                 "Minimum distance (in meters) required between connected wood portals.",
@@ -286,7 +326,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneMinPortalDistance = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "StoneMinPortalDistance",
                 100.0f,
                 "Minimum distance (in meters) required between connected Stone Portals.",
@@ -296,7 +336,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             ShowDistanceInHoverText = Bind(
                 config,
-                "6 - Distance Limit", "Distance Limit",
+                "06 - Distance Limit", "Distance Limit",
                 "ShowDistanceInHoverText",
                 true,
                 "If true, displays the distance to the connected portal on the portal hover HUD text.",
@@ -305,11 +345,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 7 - Energy System
+            // 07 - Energy System
             // ==========================================
             EnableEnergySystem = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EnableEnergySystem",
                 true,
                 "If true, portals require and consume energy to teleport players, recharging over time.",
@@ -318,7 +358,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             MaxPortalEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "MaxPortalEnergy",
                 360.0f,
                 "Maximum energy reserve a wood portal can store.",
@@ -328,7 +368,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneMaxPortalEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneMaxPortalEnergy",
                 1080.0f,
                 "Maximum energy reserve a Stone Portal can store.",
@@ -338,7 +378,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnergyRechargeRate = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EnergyRechargeRate",
                 0.1f,
                 "Rate at which wood portal energy recharges per second.",
@@ -348,7 +388,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneEnergyRechargeRate = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneEnergyRechargeRate",
                 0.2f,
                 "Rate at which Stone Portal energy recharges per second.",
@@ -358,7 +398,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StartingEnergyPercentage = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StartingEnergyPercentage",
                 0.0f,
                 "Starting energy percentage (0-100%) when a portal is newly placed or first discovered. Defaults to 0%.",
@@ -368,7 +408,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             BaseTeleportCost = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "BaseTeleportCost",
                 50.0f,
                 "Base fixed energy cost deducted per wood portal teleport.",
@@ -378,7 +418,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneBaseTeleportCost = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneBaseTeleportCost",
                 50.0f,
                 "Base fixed energy cost deducted per teleport on Stone Portals.",
@@ -388,7 +428,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnableWeightCostScaling = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EnableWeightCostScaling",
                 true,
                 "If true, player inventory carry weight adds additional energy cost to the teleport.",
@@ -397,7 +437,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EquipmentCostsEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EquipmentCostsEnergy",
                 false,
                 "If true, equipment (weapons, armor, tools, and shields) in inventory contributes to teleport weight energy cost. Defaults to false.",
@@ -406,7 +446,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             FoodCostsEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "FoodCostsEnergy",
                 true,
                 "If true, food and consumable items in inventory contribute to teleport weight energy cost. Defaults to true.",
@@ -415,7 +455,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             AmmoCostsEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "AmmoCostsEnergy",
                 true,
                 "If true, arrows, bolts, and ammunition in inventory contribute to teleport weight energy cost. Defaults to true.",
@@ -424,7 +464,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnableGroupConduitDiscount = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EnableGroupConduitDiscount",
                 true,
                 "If true, players jumping through a portal within the conduit window after another player receive a 100% discount on base teleport energy cost.",
@@ -433,7 +473,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             GroupConduitWindowSeconds = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "GroupConduitWindowSeconds",
                 30.0f,
                 "Duration in seconds after a player teleports that the destination conduit remains active for subsequent players. Defaults to 30 seconds.",
@@ -443,7 +483,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             WeightCostFactor = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "WeightCostFactor",
                 0.1f,
                 "Additional energy cost per unit of inventory weight carried on wood portals.",
@@ -453,7 +493,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneWeightCostFactor = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneWeightCostFactor",
                 0.1f,
                 "Additional energy cost per unit of inventory weight carried on Stone Portals.",
@@ -463,7 +503,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnableOreCostScaling = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EnableOreCostScaling",
                 true,
                 "If true, carrying non-teleportable items (ores/metals) adds an additional energy surcharge per weight unit.",
@@ -472,7 +512,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             OreCostFactor = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "OreCostFactor",
                 0.9f,
                 "Extra energy cost per unit of non-teleportable ore/metal weight in inventory for wood portals.",
@@ -482,7 +522,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneOreCostFactor = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneOreCostFactor",
                 0.0f,
                 "Extra energy cost per unit of non-teleportable ore/metal weight on Stone Portals.",
@@ -492,7 +532,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             EnableDistanceCostScaling = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "EnableDistanceCostScaling",
                 true,
                 "If true, scales the teleport energy cost based on the distance between portals.",
@@ -501,7 +541,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             DistanceCostBase = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "DistanceCostBase",
                 1000.0f,
                 "Base distance (in meters) for cost scaling on wood portals: mult(dist) = (dist / base)^exponent.",
@@ -511,7 +551,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneDistanceCostBase = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneDistanceCostBase",
                 1000.0f,
                 "Base distance (in meters) for cost scaling on Stone Portals.",
@@ -521,7 +561,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             DistanceCostExponent = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "DistanceCostExponent",
                 1.5f,
                 "Exponent for distance multiplier formula on wood portals: mult(dist) = (dist / base)^exponent.",
@@ -531,7 +571,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneDistanceCostExponent = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "StoneDistanceCostExponent",
                 1.0f,
                 "Exponent for distance multiplier formula on Stone Portals.",
@@ -541,7 +581,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             MinDistanceCostMultiplier = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "MinDistanceCostMultiplier",
                 0.25f,
                 "Minimum floor for the distance cost multiplier. Defaults to 0.25.",
@@ -551,7 +591,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             LowEnergyAction = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "LowEnergyAction",
                 LowEnergyBehavior.RefuseTeleport,
                 "Behavior when attempting to teleport through a portal with insufficient energy:\n" +
@@ -562,7 +602,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             OverdraftSicknessSecondsPerEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "OverdraftSicknessSecondsPerEnergy",
                 10.0f,
                 "Additional Teleportation Sickness seconds added per point of energy deficit when overdrafting.",
@@ -572,7 +612,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             ScalePortalVfxWithEnergy = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "ScalePortalVfxWithEnergy",
                 true,
                 "If true, scales the emission brightness of the portal arch based on current energy reserve (dim when empty, glowing brighter as it recharges).",
@@ -582,7 +622,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             ShowHoverEnergyInfo = Bind(
                 config,
-                "7 - Energy System", "Energy System",
+                "07 - Energy System", "Energy System",
                 "ShowHoverEnergyInfo",
                 true,
                 "If true, displays portal energy reserve and recharge status on the portal hover HUD text.",
@@ -591,11 +631,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 8 - Teleportation Sickness
+            // 08 - Teleportation Sickness
             // ==========================================
             EnableTeleportSickness = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "EnableTeleportSickness",
                 false,
                 "If true, imposes a temporary debuff on players upon teleporting.",
@@ -604,7 +644,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessBlockTeleport = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessBlockTeleport",
                 true,
                 "If true, prevents players from using portals while affected by teleportation sickness.",
@@ -613,7 +653,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessBaseDuration = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessBaseDuration",
                 180.0f,
                 "Base debuff duration (in seconds) at base distance for wood portals: duration(dist) = base_duration * (dist / base_dist)^exponent.",
@@ -623,7 +663,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneSicknessBaseDuration = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "StoneSicknessBaseDuration",
                 120.0f,
                 "Base debuff duration (in seconds) at base distance for Stone Portals.",
@@ -633,7 +673,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessBaseDistance = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessBaseDistance",
                 1000.0f,
                 "Base distance (in meters) for sickness duration scaling.",
@@ -643,7 +683,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessDurationExponent = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessDurationExponent",
                 0.5f,
                 "Exponent for sickness duration scaling: duration(dist) = base_duration * (dist / base_dist)^exponent.",
@@ -653,7 +693,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessDurabilityLossPercent = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessDurabilityLossPercent",
                 10.0f,
                 "Instant percentage of max durability damage dealt to all carried and equipped gear upon wood portal jump.",
@@ -663,7 +703,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             StoneSicknessDurabilityLossPercent = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "StoneSicknessDurabilityLossPercent",
                 10.0f,
                 "Instant percentage of max durability damage dealt to carried and equipped gear upon teleporting through a Stone Portal.",
@@ -673,7 +713,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessCarryWeightReduction = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessCarryWeightReduction",
                 100.0f,
                 "Absolute reduction to maximum carrying capacity while debuffed.",
@@ -683,7 +723,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessMovementSpeed = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessMovementSpeed",
                 85.0f,
                 "Movement speed percentage while debuffed (0 = immobile, 100 = normal speed, 90 = 90% speed).",
@@ -693,7 +733,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessHealthRegen = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessHealthRegen",
                 60.0f,
                 "Health regeneration percentage while debuffed (0 = no regen, 100 = normal regen, 50 = 50% regen).",
@@ -703,7 +743,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessStaminaRegen = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessStaminaRegen",
                 60.0f,
                 "Stamina regeneration percentage while debuffed (0 = no regen, 100 = normal regen, 50 = 50% regen).",
@@ -713,7 +753,7 @@ namespace DigitalVikings.XpandedPortal.Configuration
 
             SicknessEitrRegen = Bind(
                 config,
-                "8 - Teleportation Sickness", "Teleportation Sickness",
+                "08 - Teleportation Sickness", "Teleportation Sickness",
                 "SicknessEitrRegen",
                 60.0f,
                 "Eitr regeneration percentage while debuffed (0 = no regen, 100 = normal regen, 50 = 50% regen).",
@@ -722,11 +762,11 @@ namespace DigitalVikings.XpandedPortal.Configuration
             );
 
             // ==========================================
-            // 9 - Debug
+            // 09 - Debug
             // ==========================================
             LogPortalTeleports = Bind(
                 config,
-                "9 - Debug", "Debug",
+                "09 - Debug", "Debug",
                 "LogPortalTeleports",
                 false,
                 "Log information to BepInEx console whenever a player activates a portal.",
@@ -746,22 +786,66 @@ namespace DigitalVikings.XpandedPortal.Configuration
             AcceptableValueBase? acceptableValues = null,
             bool isAdminOnly = true)
         {
-            var oldDef = new ConfigDefinition(oldSection, key);
-            T actualDefault = defaultValue;
-            if (config.TryGetEntry<T>(oldDef, out var oldEntry))
-            {
-                actualDefault = oldEntry.Value;
-                config.Remove(oldDef);
-            }
+            var orphaned = s_orphanedEntries;
+            var newDef = new ConfigDefinition(newSection, key);
+            bool hasValue = orphaned != null && orphaned.ContainsKey(newDef);
 
-            var tags = new ConfigurationManagerAttributes
+            var tags = new global::ConfigurationManagerAttributes
             {
                 Order = order,
                 Category = newSection,
                 IsAdminOnly = isAdminOnly
             };
             var configDesc = new ConfigDescription(description, acceptableValues, tags);
-            return config.Bind(newSection, key, actualDefault, configDesc);
+            var entry = config.Bind(newSection, key, defaultValue, configDesc);
+
+            if (orphaned != null)
+            {
+                // Migrate from single-digit legacy section (e.g. "1 - General") first, then unnumbered (e.g. "General").
+                if (newSection.Length > 1 && newSection[0] == '0' && char.IsDigit(newSection[1]))
+                {
+                    TryMigrateLegacyEntry(entry, orphaned, newSection.Substring(1), newSection, key, ref hasValue);
+                }
+
+                if (!string.IsNullOrEmpty(oldSection))
+                {
+                    TryMigrateLegacyEntry(entry, orphaned, oldSection, newSection, key, ref hasValue);
+                }
+            }
+
+            return entry;
+        }
+
+        private static void TryMigrateLegacyEntry<T>(
+            ConfigEntry<T> entry,
+            Dictionary<ConfigDefinition, string> orphaned,
+            string legacySection,
+            string newSection,
+            string key,
+            ref bool hasValue)
+        {
+            var legacyDef = new ConfigDefinition(legacySection, key);
+            if (!orphaned.TryGetValue(legacyDef, out string rawValue))
+            {
+                return;
+            }
+
+            if (!hasValue)
+            {
+                try
+                {
+                    entry.Value = TomlTypeConverter.ConvertToValue<T>(rawValue);
+                    hasValue = true;
+                }
+                catch (Exception ex)
+                {
+                    XpandedPortalPlugin.Log?.LogWarning(
+                        $"[ModConfig] Failed to migrate config '{legacySection}.{key}' -> '{newSection}.{key}': {ex.Message}");
+                }
+            }
+
+            orphaned.Remove(legacyDef);
+            s_migratedAny = true;
         }
 
         #region Portal Type Helpers

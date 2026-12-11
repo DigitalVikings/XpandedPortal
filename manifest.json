@@ -1,6 +1,6 @@
 ﻿{
     "name":  "XpandedPortal",
-    "version_number":  "1.1.2",
+    "version_number":  "1.1.3",
     "website_url":  "https://github.com/DigitalVikings/XpandedPortal",
     "description":  "Lots of portal configuration options: targeted destination UI (inspired by XPortal), an energy \u0026 recharge system, travel restrictions, and server sync.",
     "dependencies":  [

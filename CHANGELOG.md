@@ -2,6 +2,12 @@
 
 All notable changes to **XpandedPortal** will be documented in this file.
 
+## [1.1.3] - 2026-12-11
+
+### Changed
+- **JÃ¶tunn Hard Dependency**: Updated to require JÃ¶tunn directly for reliable server-synced configuration and portal UI integration.
+- **Configuration & Build Alignment**: Streamlined configuration synchronization, portal restriction settings, and embedded UI asset loading.
+
 ## [1.1.2] - 2026-11-03
 
 ### Changed
