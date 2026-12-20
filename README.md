@@ -1,3 +1,5 @@
+> **Archived & Moved**: Development of **XpandedPortal** has moved to the [DigitalVikings-Valheim](https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/XpandedPortal) monorepo. This repository is archived for historical reference.
+
 # XpandedPortal
 
 A comprehensive portal overhaul for Valheim introducing targeted destination selection, an energy & recharge system, customizable travel restrictions, and dedicated server synchronization.
