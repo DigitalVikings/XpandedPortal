@@ -13,6 +13,11 @@ namespace XpandedPortal.Energy
     public static class EnergyManager
     {
         /// <summary>
+        /// Optional external hook (e.g. VikingWards Heimdall conduit) that transforms a portal's base energy/s recharge rate.
+        /// </summary>
+        public static Func<TeleportWorld, float, float>? ExternalRechargeRateModifier;
+
+        /// <summary>
         /// Retrieves the current accumulated energy of a portal along with maximum capacity and recharge rate.
         /// Uses deterministic timestamp delta calculation (O(1), zero tick loops, persistent across sessions).
         /// </summary>
@@ -20,6 +25,17 @@ namespace XpandedPortal.Energy
         {
             maxEnergy = ModConfig.GetMaxEnergy(portal);
             rechargeRate = ModConfig.GetRechargeRate(portal);
+            if (portal != null && ExternalRechargeRateModifier != null)
+            {
+                try
+                {
+                    rechargeRate = Mathf.Max(0f, ExternalRechargeRateModifier(portal, rechargeRate));
+                }
+                catch
+                {
+                    // Ignore external provider errors.
+                }
+            }
             currentEnergy = maxEnergy;
 
             if (portal == null)
